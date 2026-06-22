@@ -1,0 +1,50 @@
+databaseChangeLog:
+  # 1. Если база данных PostgreSQL — используем bigserial
+  - property:
+      name: id-type
+      value: bigserial
+      dbms: postgresql
+
+  # 2. Если база данных SQLite — используем integer
+  - property:
+      name: id-type
+      value: integer
+      dbms: sqlite
+
+  - changeSet:
+      id: create-table-order
+      author: Armen Petrosyan
+      changes:
+        - createTable:
+            tableName: orders
+            columns:
+              - column:
+                  name: id
+                  # 3. Подставляем динамический тип в зависимости от БД
+                  type: ${id-type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_customer_id
+            columns:
+              - column:
+                  name: customer_id
